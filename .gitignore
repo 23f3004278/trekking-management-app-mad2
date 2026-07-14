@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[cod]
+
+# Virtual environment
+venv/
+.venv/
+
+# VS Code
+.vscode/
+
+# Logs
+*.log
+
+# Vue
+node_modules/
+dist/
+
+# Redis
+dump.rdb
+
+# Environment variables 
+.env
+
+# macOS files 
+.DS_Store
