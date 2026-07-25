@@ -4,6 +4,7 @@ from models import db
 from database.init_db import initialize_database
 from flask_jwt_extended import JWTManager
 from api.auth import auth_bp
+from api.admin import admin_bp
 
 
 app = Flask(__name__)
@@ -17,6 +18,8 @@ with app.app_context():
     initialize_database()
 
 app.register_blueprint(auth_bp, url_prefix="/api")
+
+app.register_blueprint(admin_bp, url_prefix="/api/admin")
 
 @app.route("/")
 def home():
