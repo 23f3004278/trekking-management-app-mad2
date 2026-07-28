@@ -195,3 +195,26 @@ def delete_trek(trek_id):
     return jsonify({
         "message": "Trek deleted successfully"
     }), 200
+
+@admin_bp.route("/staff", methods=["GET"])
+@jwt_required()
+def get_all_staff():
+
+    claims = get_jwt()
+
+    if claims["role"] != "admin":
+        return jsonify({"message": "Access denied"}), 403
+
+    staff_members = User.query.filter_by(role="trek staff").all()
+
+    staff_list = []
+
+    for staff in staff_members:
+        staff_list.append({
+            "user_id": staff.user_id,
+            "full_name": staff.full_name,
+            "email": staff.email,
+            "user_status": staff.user_status
+        })
+
+    return jsonify(staff_list), 200
