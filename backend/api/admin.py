@@ -93,3 +93,85 @@ def create_trek():
     return jsonify({
         "message": "Trek created successfully"
     }), 201
+
+@admin_bp.route("/treks/all", methods=["GET"])
+@jwt_required()
+def get_all_treks():
+    claims = get_jwt()
+
+    if claims["role"] != "admin":
+        return jsonify({"message": "Access denied"}), 403
+    
+    treks = Trek.query.all()
+
+    trek_list = []
+
+    for trek in treks:
+        trek_list.append({
+            "trek_id": trek.trek_id,
+            "name": trek.name,
+            "duration": trek.duration,
+            "cost": trek.cost,
+            "available_slots": trek.available_slots,
+            "difficulty_level": trek.difficulty_level,
+            "location": trek.location,
+            "trek_status": trek.trek_status,
+            "start_date": str(trek.start_date),
+            "end_date": str(trek.end_date),
+            "staff_id": trek.staff_id
+        })
+
+    return jsonify(trek_list), 200
+
+
+@admin_bp.route("/treks/<int:trek_id>", methods=["PUT"])
+@jwt_required()
+def update_trek(trek_id):
+
+    claims = get_jwt()
+
+    if claims["role"] != "admin":
+        return jsonify({"message": "Access denied"}), 403
+
+    trek = Trek.query.get(trek_id)
+
+    if trek is None:
+        return jsonify({"message": "Trek not found"}), 404
+
+    data = request.get_json()
+
+    trek.name = data.get("name", trek.name)
+    trek.duration = data.get("duration", trek.duration)
+    trek.cost = data.get("cost", trek.cost)
+    trek.available_slots = data.get("available_slots", trek.available_slots)
+    trek.difficulty_level = data.get("difficulty_level", trek.difficulty_level)
+    trek.location = data.get("location", trek.location)
+    trek.trek_status = data.get("trek_status", trek.trek_status)
+
+    if "start_date" in data:
+        trek.start_date = datetime.strptime(
+            data["start_date"], "%Y-%m-%d"
+        ).date()
+
+    if "end_date" in data:
+        trek.end_date = datetime.strptime(
+        data["end_date"], "%Y-%m-%d"
+        ).date()
+
+    if "staff_id" in data:
+
+        staff = User.query.filter_by(
+        user_id=data["staff_id"],
+        role="trek staff",
+        user_status="active"
+        ).first()
+
+        if staff is None:
+            return jsonify({"message": "Invalid trek staff"}), 400
+
+        trek.staff_id = data["staff_id"]
+    db.session.commit()
+
+    return jsonify({
+        "message": "Trek updated successfully"
+    }), 200

@@ -37,5 +37,6 @@ def staff_dashboard():
 def trekker_dashboard():
     return "Trekker Dashboard"
 
+
 if __name__ == "__main__":
     app.run(debug=True)
