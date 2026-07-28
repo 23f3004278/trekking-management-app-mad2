@@ -175,3 +175,23 @@ def update_trek(trek_id):
     return jsonify({
         "message": "Trek updated successfully"
     }), 200
+
+@admin_bp.route("/treks/<int:trek_id>", methods=["DELETE"])
+@jwt_required()
+def delete_trek(trek_id):
+    claims = get_jwt()
+
+    if claims["role"] != "admin":
+        return jsonify({"message": "Access denied"}), 403
+
+    trek = Trek.query.get(trek_id)
+
+    if trek is None:
+        return jsonify({"message": "Trek not found"}), 404
+
+    db.session.delete(trek)
+    db.session.commit()
+
+    return jsonify({
+        "message": "Trek deleted successfully"
+    }), 200
