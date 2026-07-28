@@ -218,3 +218,58 @@ def get_all_staff():
         })
 
     return jsonify(staff_list), 200
+
+
+@admin_bp.route("/staff/<int:user_id>", methods=["PUT"])
+@jwt_required()
+def update_staff(user_id):
+
+    claims = get_jwt()
+
+    if claims["role"] != "admin":
+        return jsonify({"message": "Access denied"}), 403
+
+    staff = User.query.filter_by(
+        user_id=user_id,
+        role="trek staff"
+    ).first()
+
+    if staff is None:
+        return jsonify({"message": "Staff not found"}), 404
+
+    data = request.get_json()
+
+    staff.full_name = data.get("full_name", staff.full_name)
+    staff.email = data.get("email", staff.email)
+
+    db.session.commit()
+
+    return jsonify({
+        "message": "Staff updated successfully"
+    }), 200
+
+
+@admin_bp.route("/staff/<int:user_id>/deactivate", methods=["PUT"])
+@jwt_required()
+def deactivate_staff(user_id):
+
+    claims = get_jwt()
+
+    if claims["role"] != "admin":
+        return jsonify({"message": "Access denied"}), 403
+
+    staff = User.query.filter_by(
+        user_id=user_id,
+        role="trek staff"
+    ).first()
+
+    if staff is None:
+        return jsonify({"message": "Staff not found"}), 404
+
+    staff.user_status = "inactive"
+
+    db.session.commit()
+
+    return jsonify({
+        "message": "Staff deactivated successfully"
+    }), 200
