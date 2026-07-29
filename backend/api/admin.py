@@ -275,6 +275,31 @@ def deactivate_staff(user_id):
     }), 200
 
 
+@admin_bp.route("/staff/<int:user_id>/activate", methods=["PUT"])
+@jwt_required()
+def activate_staff(user_id):
+
+    claims = get_jwt()
+
+    if claims["role"] != "admin":
+        return jsonify({"message": "Access denied"}), 403
+
+    staff = User.query.filter_by(
+        user_id=user_id,
+        role="trek staff"
+    ).first()
+
+    if staff is None:
+        return jsonify({"message": "Staff not found"}), 404
+
+    staff.user_status = "active"
+
+    db.session.commit()
+
+    return jsonify({
+        "message": "Staff activated successfully"
+    }), 200
+
 @admin_bp.route("/users", methods=["GET"])
 @jwt_required()
 def get_all_users():
@@ -322,4 +347,29 @@ def deactivate_user(user_id):
 
     return jsonify({
         "message": "User deactivated successfully"
+    }), 200
+
+@admin_bp.route("/users/<int:user_id>/activate", methods=["PUT"])
+@jwt_required()
+def activate_user(user_id):
+
+    claims = get_jwt()
+
+    if claims["role"] != "admin":
+        return jsonify({"message": "Access denied"}), 403
+
+    user = User.query.filter_by(
+        user_id=user_id,
+        role="trekker"
+    ).first()
+
+    if user is None:
+        return jsonify({"message": "User not found"}), 404
+
+    user.user_status = "active"
+
+    db.session.commit()
+
+    return jsonify({
+        "message": "User activated successfully"
     }), 200
