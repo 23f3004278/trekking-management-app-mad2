@@ -389,10 +389,17 @@ def search_treks():
     if not keyword:
         return jsonify({"message": "Keyword is required"}), 400
 
-    treks = Trek.query.filter(
-        Trek.name.ilike(f"%{keyword}%")
-    ).all()
-
+    query = Trek.query
+    
+    if keyword.isdigit():
+            query = query.filter(Trek.trek_id == int(keyword))
+    else:
+        query = query.filter(
+                Trek.name.ilike(f"%{keyword}%")
+            )
+    
+    treks = query.all()
+    
     trek_list = []
 
     for trek in treks:
@@ -419,11 +426,17 @@ def search_staff():
 
     if not keyword:
         return jsonify({"message": "Keyword is required"}), 400
-
-    staff_members = User.query.filter(
-        User.role == "trek staff",
-        User.full_name.ilike(f"%{keyword}%")
-    ).all()
+    
+    query = User.query.filter_by(role = "trek staff")
+    
+    if keyword.isdigit():
+        query = query.filter(User.user_id == int(keyword))
+    else:
+        query = query.filter(
+                User.full_name.ilike(f"%{keyword}%")
+            )
+    
+    staff_members = query.all()
 
     staff_list = []
 
@@ -451,10 +464,16 @@ def search_users():
     if not keyword:
         return jsonify({"message": "Keyword is required"}), 400
 
-    users = User.query.filter(
-        User.role == "trekker",
-        User.full_name.ilike(f"%{keyword}%")
-    ).all()
+    query = User.query.filter_by(role = "trekker")
+
+    if keyword.isdigit():
+        query = query.filter(User.user_id == int(keyword))
+    else:
+        query = query.filter(
+            User.full_name.ilike(f"%{keyword}%")
+        )
+
+    users = query.all()
 
     user_list = []
 
@@ -467,3 +486,94 @@ def search_users():
         })
 
     return jsonify(user_list), 200
+
+
+@admin_bp.route("/bookings", methods=["GET"])
+@jwt_required()
+def get_all_bookings():
+
+    claims = get_jwt()
+
+    if claims["role"] != "admin":
+        return jsonify({"message": "Access denied"}), 403
+
+    bookings = Booking.query.all()
+
+    booking_list = []
+
+    for booking in bookings:
+        booking_list.append({
+            "booking_id": booking.booking_id,
+            "user_id": booking.user_id,
+            "trekker_name": booking.user.full_name,
+            "trek_id": booking.trek_id,
+            "trek_name": booking.trek.name,
+            "booking_timestamp": str(booking.booking_timestamp),
+            "booking_status": booking.booking_status,
+            "payment_status": booking.payment_status
+        })
+
+    return jsonify(booking_list), 200
+
+
+@admin_bp.route("/reports", methods=["GET"])
+@jwt_required()
+def get_reports():
+
+    claims = get_jwt()
+
+    if claims["role"] != "admin":
+        return jsonify({"message": "Access denied"}), 403
+
+    total_treks = Trek.query.count()
+
+    open_treks = Trek.query.filter_by(
+        trek_status="Open"
+    ).count()
+
+    closed_treks = Trek.query.filter_by(
+        trek_status="Closed"
+    ).count()
+
+    total_users = User.query.filter_by(
+        role="trekker"
+    ).count()
+
+    active_users = User.query.filter_by(
+        role="trekker",
+        user_status="active"
+    ).count()
+
+    inactive_users = User.query.filter_by(
+        role="trekker",
+        user_status="inactive"
+    ).count()
+
+    total_staff = User.query.filter_by(
+        role="trek staff"
+    ).count()
+
+    active_staff = User.query.filter_by(
+        role="trek staff",
+        user_status="active"
+    ).count()
+
+    inactive_staff = User.query.filter_by(
+        role="trek staff",
+        user_status="inactive"
+    ).count()
+
+    total_bookings = Booking.query.count()
+
+    return jsonify({
+        "total_treks": total_treks,
+        "open_treks": open_treks,
+        "closed_treks": closed_treks,
+        "total_users": total_users,
+        "active_users": active_users,
+        "inactive_users": inactive_users,
+        "total_staff": total_staff,
+        "active_staff": active_staff,
+        "inactive_staff": inactive_staff,
+        "total_bookings": total_bookings
+    }), 200
