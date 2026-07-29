@@ -373,3 +373,97 @@ def activate_user(user_id):
     return jsonify({
         "message": "User activated successfully"
     }), 200
+
+
+@admin_bp.route("/treks/search", methods=["GET"])
+@jwt_required()
+def search_treks():
+
+    claims = get_jwt()
+
+    if claims["role"] != "admin":
+        return jsonify({"message": "Access denied"}), 403
+
+    keyword = request.args.get("keyword")
+
+    if not keyword:
+        return jsonify({"message": "Keyword is required"}), 400
+
+    treks = Trek.query.filter(
+        Trek.name.ilike(f"%{keyword}%")
+    ).all()
+
+    trek_list = []
+
+    for trek in treks:
+        trek_list.append({
+            "trek_id": trek.trek_id,
+            "name": trek.name,
+            "location": trek.location,
+            "difficulty_level": trek.difficulty_level,
+            "trek_status": trek.trek_status
+        })
+
+    return jsonify(trek_list), 200
+
+@admin_bp.route("/staff/search", methods=["GET"])
+@jwt_required()
+def search_staff():
+
+    claims = get_jwt()
+
+    if claims["role"] != "admin":
+        return jsonify({"message": "Access denied"}), 403
+
+    keyword = request.args.get("keyword")
+
+    if not keyword:
+        return jsonify({"message": "Keyword is required"}), 400
+
+    staff_members = User.query.filter(
+        User.role == "trek staff",
+        User.full_name.ilike(f"%{keyword}%")
+    ).all()
+
+    staff_list = []
+
+    for staff in staff_members:
+        staff_list.append({
+            "user_id": staff.user_id,
+            "full_name": staff.full_name,
+            "email": staff.email,
+            "user_status": staff.user_status
+        })
+
+    return jsonify(staff_list), 200
+
+@admin_bp.route("/users/search", methods=["GET"])
+@jwt_required()
+def search_users():
+
+    claims = get_jwt()
+
+    if claims["role"] != "admin":
+        return jsonify({"message": "Access denied"}), 403
+
+    keyword = request.args.get("keyword")
+
+    if not keyword:
+        return jsonify({"message": "Keyword is required"}), 400
+
+    users = User.query.filter(
+        User.role == "trekker",
+        User.full_name.ilike(f"%{keyword}%")
+    ).all()
+
+    user_list = []
+
+    for user in users:
+        user_list.append({
+            "user_id": user.user_id,
+            "full_name": user.full_name,
+            "email": user.email,
+            "user_status": user.user_status
+        })
+
+    return jsonify(user_list), 200
