@@ -138,3 +138,42 @@ def update_trek_status(trek_id):
     return jsonify({
         "message": "Trek status updated successfully"
     }), 200
+
+
+@staff_bp.route("/treks/<int:trek_id>/participants", methods=["GET"])
+@jwt_required()
+def get_participants(trek_id):
+    claims = get_jwt()
+
+    if claims["role"] != "trek staff":
+        return jsonify({"message": "Access denied"}), 403
+
+    staff_id = int(get_jwt_identity())
+
+    trek = Trek.query.filter_by(
+        trek_id=trek_id,
+        staff_id=staff_id
+    ).first()
+
+    if trek is None:
+        return jsonify({
+            "message": "Trek not found or not assigned to you"
+        }), 404
+
+    bookings = Booking.query.filter_by(
+        trek_id=trek_id
+    ).all()
+
+    participant_list = []
+
+    for booking in bookings:
+        participant_list.append({
+            "booking_id": booking.booking_id,
+            "user_id": booking.user.user_id,
+            "full_name": booking.user.full_name,
+            "email": booking.user.email,
+            "booking_status": booking.booking_status,
+            "payment_status": booking.payment_status
+        })
+
+    return jsonify(participant_list), 200
