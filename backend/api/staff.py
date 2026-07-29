@@ -1,0 +1,140 @@
+from flask import Blueprint, jsonify, request
+from flask_jwt_extended import jwt_required, get_jwt, get_jwt_identity
+from models import db, Trek, Booking
+
+staff_bp = Blueprint("staff", __name__)
+
+@staff_bp.route("/dashboard", methods=["GET"])
+@jwt_required()
+def dashboard():
+
+    claims = get_jwt()
+
+    if claims["role"] != "trek staff":
+        return jsonify({"message": "Access denied"}), 403
+
+    staff_id = int(get_jwt_identity())
+
+    assigned_treks = Trek.query.filter_by(
+        staff_id=staff_id
+    ).all()
+
+    total_assigned = len(assigned_treks)
+
+    registered_trekkers = 0
+    trek_list = []
+
+    for trek in assigned_treks:
+
+        registered_count = Booking.query.filter_by(
+            trek_id=trek.trek_id
+        ).count()
+
+        registered_trekkers += registered_count
+
+        trek_list.append({
+            "trek_id": trek.trek_id,
+            "name": trek.name,
+            "location": trek.location,
+            "available_slots": trek.available_slots,
+            "trek_status": trek.trek_status,
+            "registered_trekkers": registered_count
+        })
+
+    return jsonify({
+        "assigned_treks": total_assigned,
+        "registered_trekkers": registered_trekkers,
+        "treks": trek_list
+    }), 200
+
+
+@staff_bp.route("/treks/<int:trek_id>/slots", methods=["PUT"])
+@jwt_required()
+def update_slots(trek_id):
+    claims = get_jwt()
+
+    if claims["role"] != "trek staff":
+        return jsonify({"message": "Access denied"}), 403
+
+    staff_id = int(get_jwt_identity())
+
+    trek = Trek.query.filter_by(
+        trek_id=trek_id,
+        staff_id=staff_id
+    ).first()
+
+    if trek is None:
+        return jsonify({
+            "message": "Trek not found or not assigned to you"
+        }), 404
+
+    data = request.get_json()
+
+    available_slots = data.get("available_slots")
+
+    if available_slots is None:
+        return jsonify({
+            "message": "Available slots are required"
+        }), 400
+
+    if available_slots < 0:
+        return jsonify({
+            "message": "Available slots cannot be negative"
+        }), 400
+
+    trek.available_slots = available_slots
+    db.session.commit()
+
+    return jsonify({
+        "message": "Available slots updated successfully"
+    }), 200
+
+@staff_bp.route("/treks/<int:trek_id>/status", methods=["PUT"])
+@jwt_required()
+def update_trek_status(trek_id):
+
+    claims = get_jwt()
+
+    if claims["role"] != "trek staff":
+        return jsonify({"message": "Access denied"}), 403
+
+    staff_id = int(get_jwt_identity())
+
+    trek = Trek.query.filter_by(
+        trek_id=trek_id,
+        staff_id=staff_id
+    ).first()
+
+    if trek is None:
+        return jsonify({
+            "message": "Trek not found or not assigned to you"
+        }), 404
+
+    data = request.get_json()
+
+    trek_status = data.get("trek_status")
+
+    if not trek_status:
+        return jsonify({
+            "message": "Trek status is required"
+        }), 400
+
+    allowed_status = [
+        "Open",
+        "Closed",
+        "Ongoing",
+        "Completed"
+    ]
+
+    if trek_status not in allowed_status:
+        return jsonify({
+            "message": "Invalid trek status"
+        }), 400
+
+    trek.trek_status = trek_status
+
+    db.session.commit()
+
+    return jsonify({
+        "message": "Trek status updated successfully"
+    }), 200
