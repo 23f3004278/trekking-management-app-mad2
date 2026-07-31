@@ -276,4 +276,3 @@ def update_booking_status(booking_id):
         "message": "Booking status updated successfully"
     }), 200
 
-
