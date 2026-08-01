@@ -34,7 +34,7 @@ def dashboard():
         Booking.query.join(Trek)
         .filter(
             Booking.user_id == user_id,
-            Trek.trek_status == "Completed"
+            Trek.trek_status == "completed"
         )
         .count()
     )
@@ -43,7 +43,7 @@ def dashboard():
         Booking.query.join(Trek)
         .filter(
             Booking.user_id == user_id,
-            Trek.trek_status.in_(["Open", "Started", "Ongoing"])
+            Trek.trek_status.in_(["open", "started", "ongoing"])
         )
         .count()
     )
@@ -68,7 +68,7 @@ def get_available_treks():
         return jsonify({"message": "Access denied"}), 403
 
     treks = Trek.query.filter_by(
-        trek_status="Open"
+        trek_status="open"
     ).filter(
         Trek.available_slots > 0
     ).all()
@@ -106,7 +106,7 @@ def search_treks():
     duration = request.args.get("duration")
 
     query = Trek.query.filter(
-        Trek.trek_status == "Open",
+        Trek.trek_status == "open",
         Trek.available_slots > 0
     )
 
@@ -182,7 +182,7 @@ def book_trek():
             "message": "Trek not found"
         }), 404
 
-    if trek.trek_status != "Open":
+    if trek.trek_status != "open":
         return jsonify({
             "message": "This trek is not open for booking"
         }), 400
@@ -206,8 +206,8 @@ def book_trek():
         user_id=user_id,
         trek_id=trek_id,
         booking_timestamp=datetime.utcnow(),
-        booking_status="Confirmed",
-        payment_status="Pending"
+        booking_status="confirmed",
+        payment_status="pending"
     )
 
     trek.available_slots -= 1
@@ -271,7 +271,7 @@ def trekking_history():
         .join(Trek)
         .filter(
             Booking.user_id == user_id,
-            Trek.trek_status == "Completed"
+            Trek.trek_status == "completed"
         )
         .all()
     )
@@ -363,17 +363,17 @@ def cancel_booking(booking_id):
             "message": "Booking not found"
         }), 404
 
-    if booking.booking_status == "Cancelled":
+    if booking.booking_status == "cancelled":
         return jsonify({
             "message": "Booking is already cancelled"
         }), 400
 
-    if booking.trek.trek_status == "Completed":
+    if booking.trek.trek_status == "completes":
         return jsonify({
-            "message": "Completed treks cannot be cancelled"
+            "message": "completed treks cannot be cancelled"
         }), 400
 
-    booking.booking_status = "Cancelled"
+    booking.booking_status = "cancelled"
 
     booking.trek.available_slots += 1
 

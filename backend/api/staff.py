@@ -26,8 +26,9 @@ def dashboard():
 
     for trek in assigned_treks:
 
-        registered_count = Booking.query.filter_by(
-            trek_id=trek.trek_id
+        registered_count = Booking.query.filter(
+            Booking.trek_id == trek.trek_id,
+            Booking.booking_status != "cancelled"
         ).count()
 
         registered_trekkers += registered_count
@@ -89,56 +90,6 @@ def update_slots(trek_id):
         "message": "Available slots updated successfully"
     }), 200
 
-@staff_bp.route("/treks/<int:trek_id>/status", methods=["PUT"])
-@jwt_required()
-def update_trek_status(trek_id):
-
-    claims = get_jwt()
-
-    if claims["role"] != "trek staff":
-        return jsonify({"message": "Access denied"}), 403
-
-    staff_id = int(get_jwt_identity())
-
-    trek = Trek.query.filter_by(
-        trek_id=trek_id,
-        staff_id=staff_id
-    ).first()
-
-    if trek is None:
-        return jsonify({
-            "message": "Trek not found or not assigned to you"
-        }), 404
-
-    data = request.get_json()
-
-    trek_status = data.get("trek_status")
-
-    if not trek_status:
-        return jsonify({
-            "message": "Trek status is required"
-        }), 400
-
-    allowed_status = [
-        "Open",
-        "Closed",
-        "Ongoing",
-        "Completed"
-    ]
-
-    if trek_status not in allowed_status:
-        return jsonify({
-            "message": "Invalid trek status"
-        }), 400
-
-    trek.trek_status = trek_status
-
-    db.session.commit()
-
-    return jsonify({
-        "message": "Trek status updated successfully"
-    }), 200
-
 
 @staff_bp.route("/treks/<int:trek_id>/participants", methods=["GET"])
 @jwt_required()
@@ -172,8 +123,10 @@ def get_participants(trek_id):
             "user_id": booking.user.user_id,
             "full_name": booking.user.full_name,
             "email": booking.user.email,
+            "booking_date": str(booking.booking_timestamp),
             "booking_status": booking.booking_status,
-            "payment_status": booking.payment_status
+            "payment_status": booking.payment_status,
+            "trek_status": booking.trek.trek_status
         })
 
     return jsonify(participant_list), 200
@@ -201,7 +154,7 @@ def update_trek_progress(trek_id):
 
     data = request.get_json()
 
-    status = data.get("trek_status")
+    trek_status = data.get("trek_status")
 
     allowed_status = [
         "started",
@@ -209,17 +162,26 @@ def update_trek_progress(trek_id):
         "completed"
         ]
 
-    if status not in allowed_status:
+    if trek_status not in allowed_status:
         return jsonify({
             "message": "Invalid trek status"
         }), 400
 
-    trek.trek_status = status
+    trek.trek_status = trek_status
+
+    if trek_status == "completed":
+        bookings = Booking.query.filter_by(
+            trek_id=trek.trek_id
+        ).all()
+
+        for booking in bookings:
+            if booking.booking_status != "cancelled":
+                booking.booking_status = "completed"
 
     db.session.commit()
 
     return jsonify({
-        "message": "Trek progress updated successfully"
+        "message": "Trek status updated successfully"
     }), 200
 
 
@@ -241,7 +203,6 @@ def update_booking_status(booking_id):
             "message": "Booking not found"
         }), 404
 
-    # Ensure the booking belongs to a trek assigned to this staff member
     if booking.trek.staff_id != staff_id:
         return jsonify({
             "message": "You are not allowed to manage this booking"
@@ -257,10 +218,10 @@ def update_booking_status(booking_id):
         }), 400
 
     allowed_status = [
-        "Pending",
-        "Confirmed",
-        "Cancelled",
-        "Completed"
+        "pending",
+        "confirmed",
+        "cancelled",
+        "completed"
     ]
 
     if booking_status not in allowed_status:

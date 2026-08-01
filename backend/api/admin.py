@@ -502,19 +502,73 @@ def get_all_bookings():
     booking_list = []
 
     for booking in bookings:
+
         booking_list.append({
             "booking_id": booking.booking_id,
-            "user_id": booking.user_id,
+            "user_id": booking.user.user_id,
             "trekker_name": booking.user.full_name,
-            "trek_id": booking.trek_id,
+            "trek_id": booking.trek.trek_id,
             "trek_name": booking.trek.name,
-            "booking_timestamp": str(booking.booking_timestamp),
+            "booking_date": str(booking.booking_timestamp),
             "booking_status": booking.booking_status,
-            "payment_status": booking.payment_status
+            "payment_status": booking.payment_status,
+            "trek_status": booking.trek.trek_status
         })
 
     return jsonify(booking_list), 200
 
+
+@admin_bp.route("/bookings/search", methods=["GET"])
+@jwt_required()
+def search_bookings():
+
+    claims = get_jwt()
+
+    if claims["role"] != "admin":
+        return jsonify({"message": "Access denied"}), 403
+
+    keyword = request.args.get("keyword")
+
+    if not keyword:
+        return jsonify({"message": "Keyword is required"}), 400
+
+    query = Booking.query.join(User).join(Trek)
+
+    if keyword.isdigit():
+        number = int(keyword)
+
+        query = query.filter(
+            (Booking.booking_id == number) |
+            (Booking.user_id == number) |
+            (Booking.trek_id == number)
+        )
+
+    else:
+        query = query.filter(
+            (User.full_name.ilike(f"%{keyword}%")) |
+            (Trek.name.ilike(f"%{keyword}%")) |
+            (Booking.booking_status.ilike(f"%{keyword}%")) |
+            (Booking.payment_status.ilike(f"%{keyword}%"))
+        )
+
+    bookings = query.all()
+
+    booking_list = []
+
+    for booking in bookings:
+        booking_list.append({
+            "booking_id": booking.booking_id,
+            "user_id": booking.user.user_id,
+            "full_name": booking.user.full_name,
+            "trek_id": booking.trek.trek_id,
+            "trek_name": booking.trek.name,
+            "booking_date": str(booking.booking_timestamp),
+            "booking_status": booking.booking_status,
+            "payment_status": booking.payment_status,
+            "trek_status": booking.trek.trek_status
+        })
+
+    return jsonify(booking_list), 200
 
 @admin_bp.route("/reports", methods=["GET"])
 @jwt_required()
@@ -528,11 +582,11 @@ def get_reports():
     total_treks = Trek.query.count()
 
     open_treks = Trek.query.filter_by(
-        trek_status="Open"
+        trek_status="open"
     ).count()
 
     closed_treks = Trek.query.filter_by(
-        trek_status="Closed"
+        trek_status="closed"
     ).count()
 
     total_users = User.query.filter_by(
