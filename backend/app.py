@@ -7,10 +7,16 @@ from api.auth import auth_bp
 from api.admin import admin_bp
 from api.staff import staff_bp
 from api.user import user_bp
+from flask_cors import CORS
 
 
 app = Flask(__name__)
 app.config.from_object(Config)
+
+CORS(
+    app,
+    resources={r"/api/*": {"origins": "http://localhost:5173"}}
+)
 
 jwt = JWTManager(app)
 
