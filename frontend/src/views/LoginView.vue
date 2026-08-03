@@ -26,6 +26,13 @@
         </button>
 
       </form>
+      <p>
+        Don't have an account?
+
+        <router-link to="/register">
+          Register
+        </router-link>
+      </p>
 
       <p v-if="error" class="error">
         {{ error }}
@@ -72,7 +79,7 @@ async function login() {
         }
 
     }
-
+    
     catch(err){
 
         error.value =
@@ -145,3 +152,4 @@ button{
 }
 
 </style>
+

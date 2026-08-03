@@ -29,6 +29,17 @@ export const useAuthStore = defineStore("auth", {
             return response.data;
         },
 
+        async register(userData) {
+
+            const response = await api.post(
+                "/register",
+                userData
+            );
+
+            return response.data;
+
+        },
+
         logout() {
 
             this.token = "";
@@ -36,6 +47,9 @@ export const useAuthStore = defineStore("auth", {
 
             localStorage.removeItem("access_token");
             localStorage.removeItem("role");
+
         }
+
     }
+
 });
