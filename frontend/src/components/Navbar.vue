@@ -3,9 +3,55 @@
 
         <h2>Trekking Management System</h2>
 
-        <button @click="logout">
-            Logout
-        </button>
+        <div>
+
+            <router-link
+                v-if="auth.role === 'admin'"
+                to="/admin-dashboard"
+            >
+                Dashboard
+            </router-link>
+
+            <router-link
+                v-if="auth.role === 'admin'"
+                to="/admin/treks"
+            >
+                Manage Treks
+            </router-link>
+
+            <router-link
+                v-if="auth.role === 'admin'"
+                to="/admin/staff"
+            >
+                Manage Staff
+            </router-link>
+
+            <router-link
+                v-if="auth.role === 'admin'"
+                to="/admin/users"
+            >
+                Manage Users
+            </router-link>
+
+            <router-link
+                v-if="auth.role === 'admin'"
+                to="/admin/bookings"
+            >
+                Bookings
+            </router-link>
+
+            <router-link
+                v-if="auth.role==='admin'"
+                to="/admin/reports"
+            >
+                Reports
+            </router-link>
+
+            <button @click="logout">
+                Logout
+            </button>
+
+        </div>  
 
     </nav>
 </template>

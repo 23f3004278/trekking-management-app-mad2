@@ -1,75 +1,74 @@
 <template>
 
-<AdminLayout>
+    <Navbar />
 
-    <h1>Admin Dashboard</h1>
+    <div>
 
-    <div class="grid">
+        <h2>Admin Dashboard</h2>
 
-        <DashboardCard
-            title="Trekkers"
-            :value="dashboard.total_users"
-        />
+        <div class="cards">
 
-        <DashboardCard
-            title="Staff"
-            :value="dashboard.total_staff"
-        />
+            <DashboardCard
+                title="Users"
+                :value="dashboard.total_users"
+            />
 
-        <DashboardCard
-            title="Treks"
-            :value="dashboard.total_treks"
-        />
+            <DashboardCard
+                title="Staff"
+                :value="dashboard.total_staff"
+            />
 
-        <DashboardCard
-            title="Bookings"
-            :value="dashboard.total_bookings"
-        />
+            <DashboardCard
+                title="Treks"
+                :value="dashboard.total_treks"
+            />
+
+            <DashboardCard
+                title="Bookings"
+                :value="dashboard.total_bookings"
+            />
+
+        </div>
 
     </div>
-
-</AdminLayout>
 
 </template>
 
 <script setup>
 
 import { ref, onMounted } from "vue";
-
-import AdminLayout from "../../layouts/AdminLayout.vue";
-import DashboardCard from "../../components/DashboardCard.vue";
-
 import { getDashboard } from "../../api/admin";
+import DashboardCard from "../../components/DashboardCard.vue";
+import Navbar from "../../components/Navbar.vue";
 
 const dashboard = ref({
-
     total_users: 0,
     total_staff: 0,
     total_treks: 0,
     total_bookings: 0
-
 });
 
-onMounted(async () => {
+async function loadDashboard() {
 
-    dashboard.value = await getDashboard();
+    const data = await getDashboard();
 
-});
+    console.log(data);
+
+    dashboard.value = data;
+
+}
+
+onMounted(loadDashboard);
 
 </script>
 
 <style scoped>
 
-.grid{
-
-    margin-top:30px;
-
-    display:grid;
-
-    grid-template-columns:repeat(4,1fr);
-
+.cards{
+    display:flex;
     gap:20px;
-
+    margin-top:20px;
+    padding:20px;
 }
 
 </style>

@@ -2,6 +2,7 @@ from flask import Blueprint, jsonify, request
 from flask_jwt_extended import jwt_required, get_jwt
 from models import db, User, Trek, Booking
 from datetime import datetime
+from werkzeug.security import generate_password_hash
 
 admin_bp = Blueprint("admin", __name__)
 
@@ -219,6 +220,43 @@ def get_all_staff():
 
     return jsonify(staff_list), 200
 
+@admin_bp.route("/staff", methods=["POST"])
+@jwt_required()
+def create_staff():
+
+    claims = get_jwt()
+
+    if claims["role"] != "admin":
+        return jsonify({"message": "Access denied"}), 403
+
+    data = request.get_json()
+
+    full_name = data.get("full_name")
+    email = data.get("email")
+    password = data.get("password")
+
+    if not full_name or not email or not password:
+        return jsonify({"message": "All fields are required"}), 400
+
+    existing_user = User.query.filter_by(email=email).first()
+
+    if existing_user:
+        return jsonify({"message": "Email already exists"}), 409
+
+    new_staff = User(
+        full_name=full_name,
+        email=email,
+        password=generate_password_hash(password),
+        role="trek staff",
+        user_status="active"
+    )
+
+    db.session.add(new_staff)
+    db.session.commit()
+
+    return jsonify({
+        "message": "Staff created successfully"
+    }), 201
 
 @admin_bp.route("/staff/<int:user_id>", methods=["PUT"])
 @jwt_required()

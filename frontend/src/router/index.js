@@ -6,6 +6,12 @@ import RegisterView from "../views/RegisterView.vue";
 import AdminDashboard from "../views/admin/AdminDashboard.vue";
 import StaffDashboard from "../views/staff/StaffDashboard.vue";
 import UserDashboard from "../views/user/UserDashboard.vue";
+import TrekManagement from "../views/admin/TrekManagement.vue";
+import StaffManagement from "../views/admin/StaffManagement.vue";
+import UserManagement from "../views/admin/UserManagement.vue";
+import BookingManagement from "../views/admin/BookingManagement.vue";
+import Participants from "../views/staff/Participants.vue";
+import Reports from "../views/admin/Reports.vue";
 
 const routes = [
     {
@@ -43,7 +49,55 @@ const routes = [
             requiresAuth: true,
             role: "trekker"
         }
-    }
+    },
+    {
+        path: "/admin/treks",
+        component: TrekManagement,
+        meta: {
+            requiresAuth: true,
+            role: "admin"
+        }
+    },
+    {
+        path: "/admin/staff",
+        component: StaffManagement,
+        meta:{
+            requiresAuth:true,
+            role:"admin"
+        }
+    },
+    {
+        path: "/admin/users",
+        component: UserManagement,
+        meta: {
+            requiresAuth: true,
+            role: "admin"
+        }
+    },
+    {
+        path: "/admin/bookings",
+        component: BookingManagement,
+        meta:{
+            requiresAuth:true,
+            role:"admin"
+        }
+    },
+    {
+        path: "/staff/participants/:id",
+        component: Participants,
+        meta:{
+            requiresAuth:true,
+            role:"trek staff"
+        }
+    },
+    {
+        path: "/admin/reports",
+        component: Reports,
+        meta:{
+            requiresAuth:true,
+            role:"admin"
+        }
+    },
 ];
 
 const router = createRouter({
