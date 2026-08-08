@@ -7,3 +7,8 @@ export async function getDashboard() {
     return response.data;
 
 }
+
+export async function getReports() {
+    const response = await api.get("/admin/reports");
+    return response.data;
+}

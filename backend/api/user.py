@@ -368,7 +368,7 @@ def cancel_booking(booking_id):
             "message": "Booking is already cancelled"
         }), 400
 
-    if booking.trek.trek_status == "completes":
+    if booking.trek.trek_status == "completed":
         return jsonify({
             "message": "completed treks cannot be cancelled"
         }), 400

@@ -10,7 +10,6 @@ import TrekManagement from "../views/admin/TrekManagement.vue";
 import StaffManagement from "../views/admin/StaffManagement.vue";
 import UserManagement from "../views/admin/UserManagement.vue";
 import BookingManagement from "../views/admin/BookingManagement.vue";
-import Participants from "../views/staff/Participants.vue";
 import Reports from "../views/admin/Reports.vue";
 
 const routes = [
@@ -80,14 +79,6 @@ const routes = [
         meta:{
             requiresAuth:true,
             role:"admin"
-        }
-    },
-    {
-        path: "/staff/participants/:id",
-        component: Participants,
-        meta:{
-            requiresAuth:true,
-            role:"trek staff"
         }
     },
     {

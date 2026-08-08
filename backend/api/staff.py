@@ -159,7 +159,9 @@ def update_trek_progress(trek_id):
     allowed_status = [
         "started",
         "ongoing",
-        "completed"
+        "completed",
+        "open",
+        "closed"
         ]
 
     if trek_status not in allowed_status:

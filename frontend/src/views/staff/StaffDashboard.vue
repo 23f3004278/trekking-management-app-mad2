@@ -1,189 +1,584 @@
 <template>
 
-    <Navbar />
-
     <div>
 
-        <h2>Staff Dashboard</h2>
+        <Navbar />
 
-        <h3>Assigned Treks: {{ dashboard.assigned_treks }}</h3>
+        <div class="container">
 
-        <h3>Registered Trekkers: {{ dashboard.registered_trekkers }}</h3>
+            <h2>Staff Dashboard</h2>
 
-        <table>
+            <!-- SUMMARY -->
 
-            <thead>
+            <div class="cards">
 
-                <tr>
+                <div class="card">
+                    <h3>Assigned Treks</h3>
+                    <p>{{ dashboard.assigned_treks }}</p>
+                </div>
 
-                    <th>Name</th>
-                    <th>Location</th>
-                    <th>Slots</th>
-                    <th>Status</th>
-                    <th>Registered</th>
-                    <th>Actions</th>
+                <div class="card">
+                    <h3>Registered Trekkers</h3>
+                    <p>{{ dashboard.registered_trekkers }}</p>
+                </div>
 
-                </tr>
+            </div>
 
-            </thead>
 
-            <tbody>
+            <!-- TREKS -->
 
-                <tr
-                    v-for="trek in dashboard.treks"
-                    :key="trek.trek_id"
-                >
+            <h3>My Assigned Treks</h3>
 
-                    <td>{{ trek.name }}</td>
+            <input
+                v-model="searchText"
+                type="text"
+                placeholder="Search by trek name or status"
+                class="search-input"
+            />
 
-                    <td>{{ trek.location }}</td>
+            <table>
 
-                    <td>
+                <thead>
 
-                        <input
-                            type="number"
-                            v-model.number="trek.available_slots"
+                    <tr>
+                        <th>ID</th>
+                        <th>Name</th>
+                        <th>Location</th>
+                        <th>Slots</th>
+                        <th>Registered</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    <tr
+                        v-for="trek in filteredTreks"
+                        :key="trek.trek_id"
+                    >
+
+                        <td>
+                            {{ trek.trek_id }}
+                        </td>
+
+                        <td>
+                            {{ trek.name }}
+                        </td>
+
+                        <td>
+                            {{ trek.location }}
+                        </td>
+
+                        <td>
+
+                            <input
+                                v-model.number="trek.available_slots"
+                                type="number"
+                                min="0"
+                                class="small-input"
+                            >
+
+                            <button
+                                @click="saveSlots(trek)"
+                            >
+                                Update Slots
+                            </button>
+
+                        </td>
+
+                        <td>
+                            {{ trek.registered_trekkers }}
+                        </td>
+
+                        <td>
+                            {{ trek.trek_status }}
+                        </td>
+
+                        <td>
+
+                            <button
+                                @click="viewParticipants(trek)"
+                            >
+                                Participants
+                            </button>
+
+                            <select
+                                v-model="trek.new_status"
+                                @change="changeProgress(trek)"
+                            >
+
+                                <option value="">
+                                    Update Status
+                                </option>
+
+                                <option value="started">
+                                    Started
+                                </option>
+
+                                <option value="ongoing">
+                                    Ongoing
+                                </option>
+
+                                <option value="completed">
+                                    Completed
+                                </option>
+
+                                <option value="open">
+                                    Open
+                                </option>
+
+                                <option value="closed">
+                                    Closed
+                                </option>
+
+                            </select>
+
+                        </td>
+
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+
+            <div
+                v-if="selectedTrek"
+                class="participants"
+            >
+
+                <h3>
+                    Participants -
+                    {{ selectedTrek.name }}
+                </h3>
+
+                <button @click="closeParticipants">
+                    Close
+                </button>
+
+                <table>
+
+                    <thead>
+
+                        <tr>
+                            <th>Booking ID</th>
+                            <th>User ID</th>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Booking Date</th>
+                            <th>Booking Status</th>
+                            <th>Payment</th>
+                            <th>Action</th>
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        <tr
+                            v-for="participant in participants"
+                            :key="participant.booking_id"
                         >
 
-                    </td>
+                            <td>
+                                {{ participant.booking_id }}
+                            </td>
 
-                    <td>
+                            <td>
+                                {{ participant.user_id }}
+                            </td>
 
-                        <select v-model="trek.trek_status">
+                            <td>
+                                {{ participant.full_name }}
+                            </td>
 
-                            <option value="started">Started</option>
+                            <td>
+                                {{ participant.email }}
+                            </td>
 
-                            <option value="ongoing">Ongoing</option>
+                            <td>
+                                {{ participant.booking_date }}
+                            </td>
 
-                            <option value="completed">Completed</option>
+                            <td>
+                                {{ participant.booking_status }}
+                            </td>
 
-                        </select>
+                            <td>
+                                {{ participant.payment_status }}
+                            </td>
 
-                    </td>
+                            <td>
 
-                    <td>{{ trek.registered_trekkers }}</td>
+                                <select
+                                    v-model="participant.new_booking_status"
+                                    @change="
+                                        changeBookingStatus(
+                                            participant
+                                        )
+                                    "
+                                >
 
-                    <td>
+                                    <option value="">
+                                        Change Status
+                                    </option>
 
-                        <button @click="saveSlots(trek)">
-                            Save Slots
-                        </button>
+                                    <option value="pending">
+                                        Pending
+                                    </option>
 
-                        <button @click="saveStatus(trek)">
-                            Save Status
-                        </button>
+                                    <option value="confirmed">
+                                        Confirmed
+                                    </option>
 
-                        <RouterLink
-                            :to="`/staff/participants/${trek.trek_id}`"
-                        >
-                            Participants
-                        </RouterLink>
+                                    <option value="cancelled">
+                                        Cancelled
+                                    </option>
 
-                    </td>
+                                    <option value="completed">
+                                        Completed
+                                    </option>
 
-                </tr>
+                                </select>
 
-            </tbody>
+                            </td>
 
-        </table>
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+                <p v-if="participants.length === 0">
+                    No participants found.
+                </p>
+
+            </div>
+
+        </div>
 
     </div>
 
 </template>
 
-<script setup>
 
-import { ref, onMounted } from "vue";
+<script setup>
+import { ref, onMounted, computed } from "vue";
 
 import Navbar from "../../components/Navbar.vue";
 
 import {
-
     getStaffDashboard,
     updateSlots,
-    updateProgress
-
+    updateProgress,
+    getParticipants,
+    updateBookingStatus
 } from "../../api/staff";
+
 
 const dashboard = ref({
 
-    assigned_treks:0,
+    assigned_treks: 0,
 
-    registered_trekkers:0,
+    registered_trekkers: 0,
 
-    treks:[]
+    treks: []
 
 });
 
-async function loadDashboard(){
 
-    dashboard.value = await getStaffDashboard();
+const selectedTrek = ref(null);
+
+const participants = ref([]);
+
+const searchText = ref("");
+
+
+const filteredTreks = computed(() => {
+
+    const search = searchText.value.toLowerCase().trim();
+
+    if (!search) {
+        return dashboard.value.treks;
+    }
+
+    return dashboard.value.treks.filter(trek =>
+        trek.name.toLowerCase().includes(search) ||
+        trek.trek_status.toLowerCase().includes(search)
+    );
+
+});
+
+
+async function loadDashboard() {
+
+    try {
+
+        const data = await getStaffDashboard();
+
+        dashboard.value = data;
+
+        dashboard.value.treks =
+            dashboard.value.treks.map(trek => ({
+                ...trek,
+                new_status: ""
+            }));
+
+    } catch (error) {
+
+        console.error(
+            "Failed to load staff dashboard:",
+            error
+        );
+
+    }
 
 }
+
+
+async function saveSlots(trek) {
+
+    try {
+
+        await updateSlots(
+            trek.trek_id,
+            trek.available_slots
+        );
+
+        alert("Slots updated successfully");
+
+        await loadDashboard();
+
+    } catch (error) {
+
+        console.error(error);
+
+        alert(
+            error.response?.data?.message ||
+            "Failed to update slots"
+        );
+
+    }
+
+}
+
+
+async function changeProgress(trek) {
+
+    if (!trek.new_status) {
+        return;
+    }
+
+    try {
+
+        await updateProgress(
+            trek.trek_id,
+            trek.new_status
+        );
+
+        alert("Trek status updated successfully");
+
+        trek.trek_status = trek.new_status;
+
+        trek.new_status = "";
+
+        await loadDashboard();
+
+    } catch (error) {
+
+        console.error(error);
+
+        alert(
+            error.response?.data?.message ||
+            "Failed to update trek status"
+        );
+
+        trek.new_status = "";
+
+    }
+
+}
+
+
+async function viewParticipants(trek) {
+
+    try {
+
+        selectedTrek.value = trek;
+
+        participants.value =
+            await getParticipants(trek.trek_id);
+
+        participants.value =
+            participants.value.map(participant => ({
+                ...participant,
+                new_booking_status: ""
+            }));
+
+    } catch (error) {
+
+        console.error(error);
+
+        alert(
+            error.response?.data?.message ||
+            "Failed to load participants"
+        );
+
+    }
+
+}
+
+
+function closeParticipants() {
+
+    selectedTrek.value = null;
+
+    participants.value = [];
+
+}
+
+
+async function changeBookingStatus(participant) {
+
+    if (!participant.new_booking_status) {
+        return;
+    }
+
+    try {
+
+        await updateBookingStatus(
+            participant.booking_id,
+            participant.new_booking_status
+        );
+
+        participant.booking_status =
+            participant.new_booking_status;
+
+        participant.new_booking_status = "";
+
+        alert("Booking status updated");
+
+        await loadDashboard();
+
+    } catch (error) {
+
+        console.error(error);
+
+        alert(
+            error.response?.data?.message ||
+            "Failed to update booking status"
+        );
+
+        participant.new_booking_status = "";
+
+    }
+
+}
+
 
 onMounted(loadDashboard);
-
-async function saveSlots(trek){
-
-    await updateSlots(
-
-        trek.trek_id,
-
-        trek.available_slots
-
-    );
-
-    alert("Slots Updated");
-
-}
-
-async function saveStatus(trek){
-
-    await updateProgress(
-
-        trek.trek_id,
-
-        trek.trek_status
-
-    );
-
-    alert("Status Updated");
-
-}
-
 </script>
+
 
 <style scoped>
 
-table{
+.container {
 
-    width:100%;
-
-    margin-top:20px;
-
-    border-collapse:collapse;
+    padding: 30px;
 
 }
+
+
+.cards {
+
+    display: flex;
+
+    gap: 20px;
+
+    margin: 20px 0 30px 0;
+
+}
+
+
+.card {
+
+    border: 1px solid #ccc;
+
+    padding: 20px;
+
+    width: 220px;
+
+}
+
+
+.card p {
+
+    font-size: 28px;
+
+    font-weight: bold;
+
+}
+
+
+table {
+
+    width: 100%;
+
+    border-collapse: collapse;
+
+    margin-top: 20px;
+
+}
+
 
 th,
-td{
+td {
 
-    border:1px solid #ccc;
+    border: 1px solid #ccc;
 
-    padding:10px;
+    padding: 10px;
 
-}
-
-input,
-select{
-
-    width:100%;
+    text-align: left;
 
 }
 
-button{
 
-    margin-right:5px;
+button {
+
+    margin: 3px;
+
+    padding: 7px 10px;
+
+    cursor: pointer;
+
+}
+
+
+select {
+
+    padding: 6px;
+
+}
+
+
+.small-input {
+
+    width: 70px;
+
+    padding: 6px;
+
+}
+
+
+.participants {
+
+    margin-top: 40px;
+
+    padding: 20px;
+
+    border: 1px solid #ccc;
 
 }
 

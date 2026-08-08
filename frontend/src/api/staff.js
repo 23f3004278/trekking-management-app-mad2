@@ -25,6 +25,15 @@ export async function deactivateStaff(id) {
     return response.data;
 }
 
+export async function searchStaff(keyword) {
+    const response = await api.get("/admin/staff/search", {
+        params: {
+            keyword
+        }
+    });
+
+    return response.data;
+}
 
 export async function getStaffDashboard() {
     const response = await api.get("/staff/dashboard");
@@ -35,6 +44,7 @@ export async function updateSlots(id, available_slots) {
     const response = await api.put(`/staff/treks/${id}/slots`, {
         available_slots
     });
+
     return response.data;
 }
 
@@ -42,20 +52,28 @@ export async function updateProgress(id, trek_status) {
     const response = await api.put(`/staff/treks/${id}/progress`, {
         trek_status
     });
+
     return response.data;
 }
 
 export async function getParticipants(id) {
-    const response = await api.get(`/staff/treks/${id}/participants`);
+    const response = await api.get(
+        `/staff/treks/${id}/participants`
+    );
+
     return response.data;
 }
 
-export async function searchStaff(keyword) {
-    const response = await api.get("/admin/staff/search", {
-        params: {
-            keyword
+export async function updateBookingStatus(
+    booking_id,
+    booking_status
+) {
+    const response = await api.put(
+        `/staff/bookings/${booking_id}/status`,
+        {
+            booking_status
         }
-    });
+    );
 
     return response.data;
 }
