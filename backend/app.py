@@ -8,10 +8,13 @@ from api.admin import admin_bp
 from api.staff import staff_bp
 from api.user import user_bp
 from flask_cors import CORS
+from flask_mail import Mail
 
 
 app = Flask(__name__)
 app.config.from_object(Config)
+
+mail = Mail(app)
 
 CORS(
     app,

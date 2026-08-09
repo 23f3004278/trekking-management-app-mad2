@@ -669,3 +669,23 @@ def get_reports():
         "inactive_staff": inactive_staff,
         "total_bookings": total_bookings
     }), 200
+
+@admin_bp.route("/reports/monthly", methods=["POST"])
+@jwt_required()
+def generate_monthly_report():
+
+    claims = get_jwt()
+
+    if claims["role"] != "admin":
+        return jsonify({
+            "message": "Access denied"
+        }), 403
+
+    from workers.tasks import generate_monthly_report as monthly_report_task
+
+    task = monthly_report_task.delay()
+
+    return jsonify({
+        "message": "Monthly report generation started",
+        "task_id": task.id
+    }), 202

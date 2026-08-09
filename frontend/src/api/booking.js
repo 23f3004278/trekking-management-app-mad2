@@ -14,3 +14,4 @@ export async function searchBookings(keyword) {
 
     return response.data;
 }
+

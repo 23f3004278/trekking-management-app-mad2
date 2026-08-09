@@ -147,3 +147,12 @@ export async function cancelBooking(booking_id) {
     return response.data;
 
 }
+
+export async function exportTrekkingHistory() {
+
+    const response = await api.post(
+        "/user/history/export"
+    );
+
+    return response.data;
+}

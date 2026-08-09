@@ -7,3 +7,13 @@ export async function getReports() {
     return response.data;
 
 }
+
+
+export async function generateMonthlyReport() {
+
+    const response = await api.post(
+        "/admin/reports/monthly"
+    );
+
+    return response.data;
+}

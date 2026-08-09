@@ -30,6 +30,16 @@
 
         </div>
 
+        <div class="report-section">
+
+            <h3>Monthly Report</h3>
+
+            <button @click="createMonthlyReport">
+                Generate Monthly Report
+            </button>
+
+        </div>
+
     </div>
 
 </template>
@@ -40,6 +50,7 @@ import { ref, onMounted } from "vue";
 import { getDashboard } from "../../api/admin";
 import DashboardCard from "../../components/DashboardCard.vue";
 import Navbar from "../../components/Navbar.vue";
+import { generateMonthlyReport } from "../../api/report";
 
 const dashboard = ref({
     total_users: 0,
@@ -47,6 +58,34 @@ const dashboard = ref({
     total_treks: 0,
     total_bookings: 0
 });
+
+async function createMonthlyReport() {
+
+    try {
+
+        const response = await generateMonthlyReport();
+
+        alert(
+            "Monthly report generation started successfully!"
+        );
+
+        console.log(
+            "Celery task ID:",
+            response.task_id
+        );
+
+    } catch (error) {
+
+        console.error(error);
+
+        alert(
+            error.response?.data?.message ||
+            "Failed to generate monthly report"
+        );
+
+    }
+
+}
 
 async function loadDashboard() {
 

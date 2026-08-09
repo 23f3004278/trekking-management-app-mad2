@@ -9,7 +9,6 @@
             <h2>User Dashboard</h2>
 
 
-            <!-- DASHBOARD SUMMARY -->
 
             <div class="cards">
 
@@ -48,7 +47,6 @@
             </div>
 
 
-            <!-- AVAILABLE TREKS -->
 
             <h3>Available Treks</h3>
 
@@ -193,8 +191,6 @@
             </p>
 
 
-            <!-- MY BOOKINGS -->
-
             <h3>My Bookings</h3>
 
 
@@ -294,9 +290,15 @@
             </p>
 
 
-            <!-- TREKKING HISTORY -->
+            <div class="history-header">
 
-            <h3>Trekking History</h3>
+                <h3>Trekking History</h3>
+
+                <button @click="exportHistory">
+                    Export History as CSV
+                </button>
+
+            </div>
 
 
             <table>
@@ -426,13 +428,10 @@ import {
     getBookings,
     getTrekkingHistory,
     updateProfile,
+    exportTrekkingHistory,
     cancelBooking as cancelBookingApi
 } from "../../api/user";
 
-
-// =========================
-// DASHBOARD DATA
-// =========================
 
 const dashboard = ref({
 
@@ -458,10 +457,6 @@ const bookings = ref([]);
 const history = ref([]);
 
 
-// =========================
-// SEARCH
-// =========================
-
 const search = ref({
 
     keyword: "",
@@ -475,10 +470,6 @@ const search = ref({
 });
 
 
-// =========================
-// PROFILE
-// =========================
-
 const profile = ref({
 
     full_name: "",
@@ -489,10 +480,6 @@ const profile = ref({
 
 });
 
-
-// =========================
-// LOAD DASHBOARD
-// =========================
 
 async function loadDashboard() {
 
@@ -520,10 +507,6 @@ async function loadDashboard() {
 }
 
 
-// =========================
-// LOAD TREKS
-// =========================
-
 async function loadTreks() {
 
     try {
@@ -547,10 +530,6 @@ async function loadTreks() {
 
 }
 
-
-// =========================
-// SEARCH TREKS
-// =========================
 
 async function searchTreksList() {
 
@@ -580,11 +559,6 @@ async function searchTreksList() {
     }
 
 }
-
-
-// =========================
-// BOOK TREK
-// =========================
 
 async function book(trek) {
 
@@ -618,10 +592,6 @@ async function book(trek) {
 }
 
 
-// =========================
-// LOAD BOOKINGS
-// =========================
-
 async function loadBookings() {
 
     try {
@@ -639,11 +609,6 @@ async function loadBookings() {
     }
 
 }
-
-
-// =========================
-// CANCEL BOOKING
-// =========================
 
 async function cancelBooking(booking) {
 
@@ -686,10 +651,6 @@ async function cancelBooking(booking) {
 }
 
 
-// =========================
-// LOAD HISTORY
-// =========================
-
 async function loadHistory() {
 
     try {
@@ -708,10 +669,32 @@ async function loadHistory() {
 
 }
 
+async function exportHistory() {
 
-// =========================
-// UPDATE PROFILE
-// =========================
+    try {
+
+        const data = await exportTrekkingHistory();
+
+        alert(
+            data.message ||
+            "Your trekking history export has started."
+        );
+
+    } catch (error) {
+
+        console.error(
+            "Failed to export trekking history:",
+            error
+        );
+
+        alert(
+            error.response?.data?.message ||
+            "Failed to start trekking history export"
+        );
+
+    }
+
+}
 
 async function saveProfile() {
 

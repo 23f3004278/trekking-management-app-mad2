@@ -383,3 +383,24 @@ def cancel_booking(booking_id):
         "message": "Booking cancelled successfully"
     }), 200
 
+@user_bp.route("/history/export", methods=["POST"])
+@jwt_required()
+def export_history():
+
+    from workers.tasks import export_trekking_history
+
+    claims = get_jwt()
+
+    if claims["role"] != "trekker":
+        return jsonify({
+            "message": "Access denied"
+        }), 403
+
+    user_id = int(get_jwt_identity())
+
+    task = export_trekking_history.delay(user_id)
+
+    return jsonify({
+        "message": "Trekking history export started",
+        "task_id": task.id
+    }), 202
