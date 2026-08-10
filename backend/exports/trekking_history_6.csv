@@ -1,3 +1,10 @@
 Booking ID,Trek Name,Location,Start Date,End Date,Booking Status,Payment Status
-1,Hampta Pass Trek,Himachal Pradesh,2026-08-10,2026-08-15,cancelled,pending
-2,Manali,manali,2026-08-12,2026-08-17,confirmed,pending
+1,Hampta Pass Trek,Himachal Pradesh,2026-08-10,2026-08-15,cancelled,paid
+2,Manali,manali,2026-08-11,2026-08-17,cancelled,refunded
+3,Hampta Pass Trek,Himachal Pradesh,2026-08-10,2026-08-15,cancelled,paid
+4,Hampta Pass Trek,Himachal Pradesh,2026-08-10,2026-08-15,cancelled,refunded
+5,Manali,manali,2026-08-11,2026-08-17,cancelled,refunded
+6,Manali,manali,2026-08-11,2026-08-17,cancelled,refunded
+7,Shimla,shimla,2026-08-11,2026-08-14,cancelled,refunded
+8,Shimla,shimla,2026-08-11,2026-08-14,confirmed,paid
+9,everest,everest base camp,2026-08-11,2026-08-17,confirmed,pending

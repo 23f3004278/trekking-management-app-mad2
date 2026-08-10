@@ -1,26 +1,62 @@
+# =========================
 # Python
-__pycache__/
-*.py[cod]
+# =========================
 
-# Virtual environment
 venv/
 .venv/
+__pycache__/
+*.py[cod]
+*.pyo
 
-# VS Code
-.vscode/
+# =========================
+# Environment / Secrets
+# =========================
 
-# Logs
-*.log
+.env
+.env.*
+!.env.example
 
-# Vue
+# =========================
+# Flask / Python tools
+# =========================
+
+instance/
+.pytest_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# =========================
+# Node / Vue
+# =========================
+
 node_modules/
 dist/
+.vite/
 
-# Redis
-dump.rdb
+# =========================
+# VS Code
+# =========================
 
-# Environment variables 
-.env
+.vscode/
+*.code-workspace
 
-# macOS files 
+# =========================
+# OS files
+# =========================
+
 .DS_Store
+Thumbs.db
+
+# =========================
+# Logs
+# =========================
+
+*.log
+
+# =========================
+# SQLite
+# =========================
+
+*.sqlite
+*.sqlite3
