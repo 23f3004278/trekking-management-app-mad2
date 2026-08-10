@@ -2,6 +2,9 @@ from flask import Blueprint, jsonify, request
 from flask_jwt_extended import jwt_required, get_jwt, get_jwt_identity
 from models import db, Trek, Booking
 
+import json
+from cache import redis_client
+
 staff_bp = Blueprint("staff", __name__)
 
 @staff_bp.route("/dashboard", methods=["GET"])
@@ -14,6 +17,16 @@ def dashboard():
         return jsonify({"message": "Access denied"}), 403
 
     staff_id = int(get_jwt_identity())
+
+    cache_key = f"staff_dashboard_{staff_id}"
+
+    cached_data = redis_client.get(cache_key)
+
+    if cached_data:
+        print("Returning staff dashboard from Redis cache")
+        return jsonify(json.loads(cached_data)), 200
+
+    print("Cache miss - loading staff dashboard from database")
 
     assigned_treks = Trek.query.filter_by(
         staff_id=staff_id
@@ -42,11 +55,19 @@ def dashboard():
             "registered_trekkers": registered_count
         })
 
-    return jsonify({
+    result = {
         "assigned_treks": total_assigned,
         "registered_trekkers": registered_trekkers,
         "treks": trek_list
-    }), 200
+    }
+
+    redis_client.setex(
+        cache_key,
+        60,
+        json.dumps(result)
+    )
+
+    return jsonify(result), 200
 
 
 @staff_bp.route("/treks/<int:trek_id>/slots", methods=["PUT"])
@@ -85,6 +106,8 @@ def update_slots(trek_id):
 
     trek.available_slots = available_slots
     db.session.commit()
+
+    redis_client.delete(f"staff_dashboard_{staff_id}")
 
     return jsonify({
         "message": "Available slots updated successfully"
@@ -182,6 +205,8 @@ def update_trek_progress(trek_id):
 
     db.session.commit()
 
+    redis_client.delete(f"staff_dashboard_{staff_id}")
+
     return jsonify({
         "message": "Trek status updated successfully"
     }), 200
@@ -234,6 +259,8 @@ def update_booking_status(booking_id):
     booking.booking_status = booking_status
 
     db.session.commit()
+
+    redis_client.delete(f"staff_dashboard_{staff_id}")
 
     return jsonify({
         "message": "Booking status updated successfully"

@@ -3,6 +3,9 @@ from flask_jwt_extended import jwt_required, get_jwt
 from models import db, User, Trek, Booking
 from datetime import datetime
 from werkzeug.security import generate_password_hash
+import json
+from cache import redis_client
+
 
 admin_bp = Blueprint("admin", __name__)
 
@@ -535,6 +538,16 @@ def get_all_bookings():
     if claims["role"] != "admin":
         return jsonify({"message": "Access denied"}), 403
 
+    cache_key = "admin_bookings"
+
+    cached_data = redis_client.get(cache_key)
+
+    if cached_data:
+        print("Returning admin bookings from Redis cache")
+        return jsonify(json.loads(cached_data)), 200
+
+    print("Cache miss - loading admin bookings from database")
+
     bookings = Booking.query.all()
 
     booking_list = []
@@ -552,6 +565,12 @@ def get_all_bookings():
             "payment_status": booking.payment_status,
             "trek_status": booking.trek.trek_status
         })
+
+    redis_client.setex(
+        cache_key,
+        60,
+        json.dumps(booking_list)
+    )
 
     return jsonify(booking_list), 200
 

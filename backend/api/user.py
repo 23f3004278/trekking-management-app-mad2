@@ -2,6 +2,9 @@ from flask import Blueprint, jsonify, request
 from flask_jwt_extended import jwt_required, get_jwt, get_jwt_identity
 from werkzeug.security import generate_password_hash
 from datetime import datetime
+import json
+from cache import redis_client
+
 
 from models import db, User, Trek, Booking
 
@@ -67,6 +70,19 @@ def get_available_treks():
     if claims["role"] != "trekker":
         return jsonify({"message": "Access denied"}), 403
 
+    cache_key = "available_treks"
+
+    cached_treks = redis_client.get(cache_key)
+
+    if cached_treks:
+        print("Returning treks from Redis cache")
+
+        return jsonify(
+            json.loads(cached_treks)
+        ), 200
+
+    print("Cache miss - loading treks from database")
+
     treks = Trek.query.filter_by(
         trek_status="open"
     ).filter(
@@ -87,6 +103,12 @@ def get_available_treks():
             "start_date": str(trek.start_date),
             "end_date": str(trek.end_date)
         })
+
+    redis_client.setex(
+        cache_key,
+        60,
+        json.dumps(trek_list)
+    )
 
     return jsonify(trek_list), 200
 
