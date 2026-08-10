@@ -1,2 +1,3 @@
 Booking ID,Trek Name,Location,Start Date,End Date,Booking Status,Payment Status
-1,Hampta Pass Trek,Himachal Pradesh,2026-08-10,2026-08-15,confirmed,pending
+1,Hampta Pass Trek,Himachal Pradesh,2026-08-10,2026-08-15,cancelled,pending
+2,Manali,manali,2026-08-12,2026-08-17,confirmed,pending

@@ -3,8 +3,6 @@ from flask_jwt_extended import jwt_required, get_jwt
 from models import db, User, Trek, Booking
 from datetime import datetime
 from werkzeug.security import generate_password_hash
-import json
-from cache import redis_client
 
 
 admin_bp = Blueprint("admin", __name__)
@@ -538,16 +536,6 @@ def get_all_bookings():
     if claims["role"] != "admin":
         return jsonify({"message": "Access denied"}), 403
 
-    cache_key = "admin_bookings"
-
-    cached_data = redis_client.get(cache_key)
-
-    if cached_data:
-        print("Returning admin bookings from Redis cache")
-        return jsonify(json.loads(cached_data)), 200
-
-    print("Cache miss - loading admin bookings from database")
-
     bookings = Booking.query.all()
 
     booking_list = []
@@ -565,12 +553,6 @@ def get_all_bookings():
             "payment_status": booking.payment_status,
             "trek_status": booking.trek.trek_status
         })
-
-    redis_client.setex(
-        cache_key,
-        60,
-        json.dumps(booking_list)
-    )
 
     return jsonify(booking_list), 200
 
@@ -708,3 +690,33 @@ def generate_monthly_report():
         "message": "Monthly report generation started",
         "task_id": task.id
     }), 202
+
+
+@admin_bp.route("/bookings/<int:booking_id>/payment", methods=["PUT"])
+@jwt_required()
+def update_payment_status(booking_id):
+
+    claims = get_jwt()
+
+    if claims["role"] != "admin":
+        return jsonify({"message": "Access denied"}), 403
+
+    booking = Booking.query.get(booking_id)
+
+    if booking is None:
+        return jsonify({
+            "message": "Booking not found"
+        }), 404
+
+    if booking.payment_status == "paid":
+        return jsonify({
+            "message": "Payment is already marked as paid"
+        }), 400
+
+    booking.payment_status = "paid"
+
+    db.session.commit()
+
+    return jsonify({
+        "message": "Payment marked as paid successfully"
+    }), 200

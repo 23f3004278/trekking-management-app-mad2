@@ -214,9 +214,10 @@ def book_trek():
             "message": "No slots available"
         }), 400
 
-    existing_booking = Booking.query.filter_by(
-        user_id=user_id,
-        trek_id=trek_id
+    existing_booking = Booking.query.filter(
+        Booking.user_id== user_id,
+        Booking.trek_id== trek_id,
+        Booking.booking_status != "cancelled"
     ).first()
 
     if existing_booking:
@@ -396,6 +397,7 @@ def cancel_booking(booking_id):
         }), 400
 
     booking.booking_status = "cancelled"
+    booking.payment_status = "refunded"
 
     booking.trek.available_slots += 1
 

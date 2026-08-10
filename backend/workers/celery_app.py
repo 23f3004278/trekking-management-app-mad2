@@ -1,4 +1,5 @@
 from celery import Celery
+from celery.schedules import crontab
 from config import Config
 
 
@@ -15,7 +16,7 @@ celery.conf.update(
     beat_schedule={
         "daily-trek-reminder": {
             "task": "workers.tasks.send_upcoming_trek_reminders",
-            "schedule": 86400.0,
+            "schedule": crontab(hour=8, minute=0),
         },
         "monthly-trekking-report": {
             "task": "workers.tasks.generate_monthly_report",

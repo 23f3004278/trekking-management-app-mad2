@@ -14,25 +14,43 @@
 
     <form @submit.prevent="saveTrek">
 
-        <input v-model="form.name" placeholder="Name">
+        <label>Trek Name</label>
+        <input v-model="form.name" placeholder="Enter trek name">
 
-        <input v-model.number="form.duration" type="number" placeholder="Duration">
+        <label>Duration (days)</label>
+        <input v-model.number="form.duration" type="number" placeholder="Enter duration">
 
-        <input v-model.number="form.cost" type="number" placeholder="Cost">
+        <label>Cost (₹)</label>
+        <input v-model.number="form.cost" type="number" placeholder="Enter trek cost">
+        
+        <label>Available Slots</label>
+        <input v-model.number="form.available_slots" type="number" placeholder="Enter available slots">
 
-        <input v-model.number="form.available_slots" type="number" placeholder="Available Slots">
+        <label>Difficulty Level</label>
+        <select v-model="form.difficulty_level">
+            <option value="">Select difficulty</option>
+            <option value="easy">Easy</option>
+            <option value="moderate">Moderate</option>
+            <option value="difficult">Difficult</option>
+        </select>
 
-        <input v-model="form.difficulty_level" placeholder="Difficulty">
+        <label>Location</label>
+        <input v-model="form.location" placeholder="Enter trek location">
 
-        <input v-model="form.location" placeholder="Location">
+        <label>Trek Status</label>
+        <select v-model="form.trek_status">
+            <option value="open">Open</option>
+            <option value="closed">Closed</option>
+        </select>
 
-        <input v-model="form.trek_status" placeholder="Status">
-
+        <label>Start Date</label>
         <input v-model="form.start_date" type="date">
 
+        <label>End Date</label>
         <input v-model="form.end_date" type="date">
 
-        <input v-model.number="form.staff_id" type="number" placeholder="Staff ID">
+        <label>Assigned Staff ID</label>
+        <input v-model.number="form.staff_id" type="number" placeholder="Enter staff ID">
 
         <button type="submit">
 
@@ -53,8 +71,14 @@
                 <th>ID</th>
                 <th>Name</th>
                 <th>Location</th>
-                <th>Status</th>
+                <th>Duration</th>
+                <th>Cost</th>
+                <th>Difficulty</th>
                 <th>Slots</th>
+                <th>Start Date</th>
+                <th>End Date</th>
+                <th>Staff ID</th>
+                <th>Status</th>
                 <th>Actions</th>
 
             </tr>
@@ -68,15 +92,16 @@
                 :key="trek.trek_id"
             >
 
-                <td>{{ trek.trek_id }}</td>
-
                 <td>{{ trek.name }}</td>
-
                 <td>{{ trek.location }}</td>
-
-                <td>{{ trek.trek_status }}</td>
-
+                <td>{{ trek.duration }}</td>
+                <td>₹{{ trek.cost }}</td>
+                <td>{{ trek.difficulty_level }}</td>
                 <td>{{ trek.available_slots }}</td>
+                <td>{{ trek.start_date }}</td>
+                <td>{{ trek.end_date }}</td>
+                <td>{{ trek.staff_id }}</td>
+                <td>{{ trek.trek_status }}</td>
 
                 <td>
 
@@ -218,7 +243,14 @@ function resetForm(){
 
 <style scoped>
 
-input{
+label{
+    display:block;
+    margin-top:10px;
+    font-weight:bold;
+}
+
+input,
+select{
 
     display:block;
 
@@ -226,7 +258,7 @@ input{
 
     padding:8px;
 
-    width:250px;
+    width:300px;
 
 }
 

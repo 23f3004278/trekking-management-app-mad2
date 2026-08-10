@@ -15,3 +15,10 @@ export async function searchBookings(keyword) {
     return response.data;
 }
 
+export async function markPaymentPaid(bookingId) {
+    const response = await api.put(
+        `/admin/bookings/${bookingId}/payment`
+    );
+
+    return response.data;
+}

@@ -25,11 +25,16 @@
 
 <tr>
 
-<th>ID</th>
+<th>Booking ID</th>
+<th>User ID</th>
 <th>User</th>
+<th>Trek ID</th>
 <th>Trek</th>
-<th>Status</th>
-<th>Payment</th>
+<th>Booking Date</th>
+<th>Booking Status</th>
+<th>Payment Status</th>
+<th>Trek Status</th>
+<th>Payment Action</th>
 
 </tr>
 
@@ -43,10 +48,26 @@ v-for="booking in bookings"
 >
 
 <td>{{ booking.booking_id }}</td>
+<td>{{ booking.user_id }}</td>
 <td>{{ booking.trekker_name || booking.full_name }}</td>
+<td>{{ booking.trek_id }}</td>
 <td>{{ booking.trek_name }}</td>
+<td>{{ booking.booking_date }}</td>
 <td>{{ booking.booking_status }}</td>
 <td>{{ booking.payment_status }}</td>
+<td>{{ booking.trek_status }}</td>
+<td>
+    <button
+        v-if="booking.payment_status === 'pending'"
+        @click="markPaid(booking.booking_id)"
+    >
+        Mark Paid
+    </button>
+
+    <span v-else>
+        Paid
+    </span>
+</td>
 
 </tr>
 
@@ -66,7 +87,8 @@ import Navbar from "../../components/Navbar.vue";
 
 import {
     getAllBookings,
-    searchBookings
+    searchBookings,
+    markPaymentPaid
 } from "../../api/booking";
 
 const bookings = ref([]);
@@ -91,6 +113,13 @@ async function search(){
 
     bookings.value = await searchBookings(keyword.value);
 
+}
+
+async function markPaid(bookingId) {
+
+    await markPaymentPaid(bookingId);
+
+    await loadBookings();
 }
 
 onMounted(loadBookings);
